@@ -1,0 +1,24 @@
+# Security
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.venv/
+
+# IDEs
+.vscode/
+.idea/
+
+# Database
+*.db
+*.sqlite3
+*.log
+logs/
+storage/
+uploads/
+temp_uploads/

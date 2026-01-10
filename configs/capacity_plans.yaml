@@ -1,0 +1,155 @@
+
+plans:
+  L1_ESSENTIAL:
+    api:
+      rps: 10
+      burst: 20
+      burst_window_seconds: 10
+      max_concurrent_requests: 50
+    ingestion:
+      tps: 20
+      max_file_mb: 50
+      files_per_day: 50
+      schema_changes_per_month: 2
+    queues:
+      ingestion_fast: 1000
+      ingestion_heavy: 300
+      reconciliation: 300
+      intelligence_cpu: 200
+      investigation: 200
+    workers:
+      weight: 1
+      dedicated: false
+    database:
+      write_qps: 30
+      read_qps: 60
+      read_replicas: false
+      analytics_window_days: 7
+    intelligence:
+      level: BASIC
+      predictive: false
+      simulation: false
+    sla:
+      class: BEST_EFFORT
+      auto_escalation: false
+      max_open_cases: 100
+    retention:
+      operational_days: 90
+      audit_days: 180
+    priority: P2
+
+  L2_PROFESSIONAL:
+    api:
+      rps: 50
+      burst: 100
+      burst_window_seconds: 30
+      max_concurrent_requests: 200
+    ingestion:
+      tps: 60
+      max_file_mb: 200
+      files_per_day: 200
+      schema_changes_per_month: 6
+    queues:
+      ingestion_fast: 3000
+      ingestion_heavy: 800
+      reconciliation: 800
+      intelligence_cpu: 600
+      investigation: 600
+    workers:
+      weight: 2
+      dedicated: false
+    database:
+      write_qps: 80
+      read_qps: 200
+      read_replicas: SHARED
+      analytics_window_days: 30
+    intelligence:
+      level: ANOMALY
+      predictive: LIMITED
+      simulation: false
+    sla:
+      class: STANDARD_24H
+      auto_escalation: SUPERVISOR
+      max_open_cases: 300
+    retention:
+      operational_days: 180
+      audit_days: 365
+    priority: P1
+
+  L3_ENTERPRISE:
+    api:
+      rps: 200
+      burst: 400
+      burst_window_seconds: 60
+      max_concurrent_requests: 800
+    ingestion:
+      tps: 150
+      max_file_mb: 1024
+      files_per_day: 1000
+      schema_changes_per_month: -1
+    queues:
+      ingestion_fast: 10000
+      ingestion_heavy: 2000
+      reconciliation: 1500
+      intelligence_cpu: 2000
+      investigation: 1000
+    workers:
+      weight: 3
+      dedicated: OPTIONAL
+    database:
+      write_qps: 250
+      read_qps: 800
+      read_replicas: true
+      analytics_window_days: 365
+    intelligence:
+      level: PREDICTIVE
+      predictive: true
+      simulation: LIMITED
+    sla:
+      class: PREMIUM_4H
+      auto_escalation: SUPERVISOR_ADMIN
+      max_open_cases: 1000
+    retention:
+      operational_days: 365
+      audit_days: 1095
+    priority: P0_P1
+
+  L4_SOVEREIGN:
+    api:
+      rps: 500
+      burst: 1000
+      burst_window_seconds: 120
+      max_concurrent_requests: 2000
+    ingestion:
+      tps: 300
+      max_file_mb: 5120
+      files_per_day: -1
+      schema_changes_per_month: -1
+    queues:
+      ingestion_fast: 25000
+      ingestion_heavy: 5000
+      reconciliation: 4000
+      intelligence_cpu: 5000
+      intelligence_gpu: 1000
+      investigation: 2000
+    workers:
+      weight: 5
+      dedicated: true
+      gpu_workers: true
+    database:
+      write_qps: 600
+      read_qps: 2000
+      read_replicas: DEDICATED
+      analytics_window_days: -1
+    intelligence:
+      level: ADVANCED_SIMULATION
+      predictive: true
+      simulation: true
+    sla:
+      class: MISSION_CRITICAL_1H
+      auto_escalation: ADMIN_EXECUTIVE
+      max_open_cases: 3000
+    retention:
+      operational_days: 2555
+      audit_days: 3650
+    priority: P0

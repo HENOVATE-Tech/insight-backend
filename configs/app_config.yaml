@@ -1,0 +1,31 @@
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+
+database:
+  pool_size: 20
+  max_overflow: 10
+  url: "${DATABASE_URL}"
+
+redis:
+  host: "${REDIS_HOST}"
+  port: 6379
+  password: "${REDIS_PASSWORD}"
+  
+security:
+  jwt_secret: "${SECRET_KEY}"
+  algorithm: "HS256"
+  access_token_expire_minutes: 1440
+
+feature_flags:
+  enable_intelligence: true
+  enable_audit_logs: true
+  enable_file_uploads: true
+
+tiers:
+  TIER_1:
+    rate_limit: 100
+  TIER_2:
+    rate_limit: 500

@@ -1,0 +1,52 @@
+
+services:
+  # 1. The Core Backend API + Worker (Hybrid Service for Cost Efficiency)
+  #    Running both in one service using start.sh is cheaper (1 instance).
+  #    For scale, you would split this into two services (Web + Worker) later.
+  - type: web
+    name: henovate-backend
+    runtime: docker
+    repo: . # Assumes this file is in the repo root or pointed to correctly
+    region: oregon # or frankfurt, etc.
+    plan: free # or starter
+    
+    # Environment Variables
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: henovate-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: henovate-redis
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      
+    # Docker Context (If your repo root is the project root, and backend is in /backend-core)
+    # If the render.yaml is inside backend-core, this might just be '.'
+    # Assuming this file is placed in backend-core, users usually deploy from root.
+    # Let's assume standard Monorepo setup:
+    rootDir: backend-core
+    
+    # The start command is handled by the CMD in Dockerfile (./start.sh)
+
+databases:
+  - name: henovate-db
+    databaseName: henovate
+    user: henovate_user
+    plan: free # Free Postgres (good for testing)
+
+# Render Redises
+# Render doesn't natively support "Free Tier" Redis in the YAML blueprint easily without a specific plan,
+# but they do have a free instance type manually. 
+# For blueprint, we can request a Redis service.
+services:
+  - type: redis
+    name: henovate-redis
+    region: oregon
+    plan: free # Free Redis instance
+    ipAllowList: [] # Allow internal access only

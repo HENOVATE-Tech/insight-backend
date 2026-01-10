@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INSIGHT System Architecture</title>
+    <!-- Using a fixed, stable version of Mermaid -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .diagram {
+            background: #1e293b50;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            max-width: 100%;
+        }
+
+        h1 {
+            color: #10b981;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>INSIGHT Architecture Diagram</h1>
+    <div class="diagram">
+        <pre class="mermaid">
+        graph TD
+            %% Nodes and Styles
+            
+            subgraph Presentation ["Presentation Layer"]
+                ClientWeb["Web Dashboard (React)"]
+                ClientAPI["3rd Party ERPs (API)"]
+            end
+
+            subgraph Gateway ["Load Balancing & Security"]
+                NGINX["Nginx / Gateway"]
+                WAF["WAF / Rate Limiter"]
+            end
+
+            ClientWeb -->|HTTPS/JSON| NGINX
+            ClientAPI -->|API Key| NGINX
+            NGINX --> WAF
+            WAF -->|Validated Req| AppCore
+
+            subgraph Core ["Backend Core (Modular Monolith)"]
+                AppCore["FastAPI Application Server"]
+                
+                subgraph Domains ["Domain Modules"]
+                    d_Auth["Identity & IAM"]
+                    d_Gov["Governance & Audit"]
+                    
+                    d_Recon["Reconciliation Engine"]
+                    style d_Recon fill:#059669,stroke:#10b981,color:white
+                    
+                    d_Intel["Intelligence Command"]
+                    style d_Intel fill:#5b21b6,stroke:#8b5cf6,color:white
+                    
+                    d_Ingest["Ingestion Controller"]
+                    d_Report["Reporting Service"]
+                end
+
+                AppCore --> d_Auth
+                AppCore --> d_Ingest
+                AppCore --> d_Recon
+                AppCore --> d_Intel
+                
+                d_Auth -.->|Enforce RBAC| d_Recon
+                d_Auth -.->|Enforce RBAC| d_Ingest
+                
+                d_Ingest -->|Raw Data| d_Intel
+                d_Ingest -->|Normalized Data| d_Recon
+            end
+
+            subgraph Async ["Async Processing Layer"]
+                Redis["Redis Message Broker"]
+                style Redis fill:#f59e0b,stroke:#d97706,color:black
+                
+                subgraph Workers ["Celery Workers"]
+                    w_Ingest["Ingestion Worker"]
+                    w_AI["ML Training Worker"]
+                    style w_AI fill:#5b21b6,stroke:#8b5cf6,color:white
+                    w_Recon["Recon Batch Worker"]
+                    style w_Recon fill:#059669,stroke:#10b981,color:white
+                end
+            end
+
+            d_Ingest -->|Publish Task| Redis
+            d_Recon -->|Publish Batch| Redis
+            d_Intel -->|Train Request| Redis
+            
+            Redis --> w_Ingest
+            Redis --> w_AI
+            Redis --> w_Recon
+
+            subgraph Data ["Data Persistence Layer"]
+                DB["PostgreSQL (Multi-Tenant)"]
+                style DB fill:#2563eb,stroke:#3b82f6,color:white
+                
+                Cache["Redis Cache"]
+                ObjStore["Device/S3 Evidence"]
+            end
+
+            w_Ingest -->|Write Trans| DB
+            w_Recon -->|Write Match| DB
+            w_AI -->|Read History| DB
+            w_AI -->|Write Model| ObjStore
+            
+            d_Gov -->|Audit Log| DB
+            d_Auth -->|Session| Cache
+        </pre>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose'
+        });
+    </script>
+</body>
+
+</html>
